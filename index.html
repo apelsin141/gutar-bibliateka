@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Біблїатека на гутарі</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500&family=Noto+Serif:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500&family=Noto+Serif:wght@400;600;700&display=swap" rel="stylesheet" /></noscript>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 20px 20px 48px;
+      background: #faf9f6;
+      color: #1d1a16;
+      font-family: "Noto Sans", "DejaVu Sans", system-ui, -apple-system, sans-serif;
+      font-size: 15px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .page {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    .credit {
+      font-size: 0.78rem;
+      color: #827a6f;
+      letter-spacing: 0.01em;
+      margin: 0 0 22px;
+    }
+
+    h1 {
+      margin: 0;
+      font-family: "Noto Serif", "PT Serif", "DejaVu Serif", Georgia, serif;
+      font-size: clamp(1.6rem, 3.2vw, 2.05rem);
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      line-height: 1.2;
+    }
+
+    .subtitle {
+      margin: 6px 0 20px;
+      font-size: 0.94rem;
+      color: #5f584e;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 9px 12px;
+      margin-bottom: 18px;
+      font-family: inherit;
+      font-size: 0.94rem;
+      color: #1d1a16;
+      background: #ffffff;
+      border: 1px solid #d9d1c5;
+      border-radius: 4px;
+    }
+
+    .search-input::placeholder {
+      color: #8c8479;
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: #7a2e26;
+    }
+
+    .book-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      border-top: 1px solid #e4ddd2;
+    }
+
+    .book-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 11px 0;
+      border-bottom: 1px solid #e4ddd2;
+    }
+
+    .book-main {
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+
+    .book-title {
+      font-family: "Noto Serif", "PT Serif", "DejaVu Serif", Georgia, serif;
+      font-size: 1rem;
+      font-weight: 600;
+      color: #1d1a16;
+    }
+
+    .book-author {
+      display: inline;
+      margin-left: 8px;
+      font-size: 0.87rem;
+      color: #6a6359;
+    }
+
+    .book-right {
+      flex-shrink: 0;
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+      white-space: nowrap;
+      font-size: 0.86rem;
+    }
+
+    .book-size {
+      color: #756e64;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .dl-link {
+      color: #7a2e26;
+      font-weight: 500;
+      text-decoration: none;
+      border-bottom: 1px solid rgba(122, 46, 38, 0.35);
+    }
+
+    .dl-link:hover {
+      border-bottom-color: #7a2e26;
+    }
+
+    .dl-link:focus-visible {
+      outline: 2px solid #7a2e26;
+      outline-offset: 2px;
+    }
+
+    .empty {
+      margin: 28px 0;
+      color: #6a6359;
+      font-size: 0.94rem;
+    }
+
+    footer {
+      margin-top: 28px;
+      font-size: 0.8rem;
+      color: #7a7369;
+      line-height: 1.5;
+    }
+
+    footer code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.78rem;
+    }
+
+    @media (max-width: 560px) {
+      .book-row {
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      .book-author {
+        display: block;
+        margin-left: 0;
+      }
+
+      .book-right {
+        gap: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <p class="credit">by apelsin141</p>
+
+    <header>
+      <h1>Біблїатека на гутарі</h1>
+      <p class="subtitle">Кітапи у пірѣкладі на казачій гутар у ѳарматах TXT ѝ EPUB 3.</p>
+      <input id="searchInput" class="search-input" type="search" placeholder="Пашук па ѳамілїю ай аѵтъру…" autocomplete="off" aria-label="Пашук па ѳамілїю ай аѵтъру…" />
+    </header>
+
+    <main>
+      <ul id="bookList" class="book-list" aria-live="polite">
+        <li class="book-row"><div class="book-main"><span class="book-title">А розмѝрі</span><span class="book-author">К. фон Клаузевиц</span></div><div class="book-right"><span class="book-size">1.67 МБ</span><a class="dl-link" href="books/O-Voyne-Klauzevits-Gutor.zip" download="O-Voyne-Klauzevits-Gutor.zip">Старачіть</a></div></li>
+        <li class="book-row"><div class="book-main"><span class="book-title">Агада. Рѣчя, пріччі, срѣченїя Талмуда дъ Мідрашѣй</span></div><div class="book-right"><span class="book-size">830 КБ</span><a class="dl-link" href="books/Midrashi-Gutor.zip" download="Midrashi-Gutor.zip">Старачіть</a></div></li>
+        <li class="book-row"><div class="book-main"><span class="book-title">Адіссея</span><span class="book-author">Гомер (пер. В. А. Жуковского)</span></div><div class="book-right"><span class="book-size">793.5 КБ</span><a class="dl-link" href="books/Odisseya-Gutor.zip" download="Odisseya-Gutor.zip">Старачіть</a></div></li>
+        <li class="book-row"><div class="book-main"><span class="book-title">Ак закалявся харалуг</span><span class="book-author">Н. А. Островский</span></div><div class="book-right"><span class="book-size">774.6 КБ</span><a class="dl-link" href="books/Kak-Zakalyalas-Stal-Gutor.zip" download="Kak-Zakalyalas-Stal-Gutor.zip">Старачіть</a></div></li>
+        <li class="book-row"><div class="book-main"><span class="book-title">Асавулская дочка</span><span class="book-author">А. С. Пушкин</span></div><div class="book-right"><span class="book-size">283.2 КБ</span><a class="dl-link" href="books/Kapitanskaya-Dochka-Gutor.zip" download="Kapitanskaya-Dochka-Gutor.zip">Старачіть</a></div></li>
+        <li class="book-row"><div class="book-main"><span class="book-title">Біблїя (Сінодальнъй пер., 77 кітапаѵ)</span></div><div class="book-right"><span class="book-size">7.31 МБ</span><a class="dl-link" href="books/Bibliya-Gutor.zip" download="Bibliya-Gutor.zip">Старачіть</a></div></li>
+        <li class="book-row"><div class="book-main"><span class="book-title">Вѣчєрка на хутарѣ бліз Діканькѝ</span><span class="book-author">Н. В. Гоголь</span></div><div class="book-right"><span class="book-size">650 КБ</span><a class="dl-link" href="books/Vechera-na-Khutore-Gutor.zip" download="Vechera-na-Khutore-Gutor.zip">Старачіть</a></div></li>
+        <li class="book-row"><div class="book-main"><span class="book-title">Гасударь</span><span class="book-author">Н. Макиавелли</span></div><div class="book-right"><span class="book-size">206.2 КБ</span><a class="dl-link" href="books/Gosudar-Gutor.zip" download="Gosudar-Gutor.zip">Старачіть</a></div></li>
+        <li class="book-row"><div class="book-main"><span class="book-title">Дон Кіхот</span><span class="book-author">М. де Сервантес</span></div><div class="book-right"><span class="book-size">3.33 МБ</span><a class="dl-link" href="books/Don-Kikhot-Gutor.zip" download="Don-Kikhot-Gutor.zip">Старачіть</a></div></li>
+        <li class="book-row"><div class="book-main"><span class="book-title">Ѣвгеній Анегін</span><span class="book-author">А. С. Пушкин</span></div><div class="book-right"><span class="book-size">230.5 КБ</span><a class="dl-link" href="books/Evgeniy-Onegin-Gutor.zip" download="Evgeniy-Onegin-Gutor.zip">Старачіть</a></div></li>
+        <li class="book-row"><div class="book-main"><span class="book-title">Ѣдіная служиѵская дактріна дъ Рудъя армїя</span><span class="book-author">М. В. Фрунзе</span></div><div class="book-right"><span class="book-size">47.7 КБ</span><a class="dl-link" href="books/Frunze-2-Toma-Gutor.zip" download="Frunze-2-Toma-Gutor.zip">Старачіть</a></div></li>
+        <li class="book-row"><div class="book-main"><span class="book-title">Ѐпас а Гільгамѣше</span></div><div class="book-right"><span class="book-size">83 КБ</span><a class="dl-link" href="books/Epos-o-Gilgameshe-Gutor.zip" download="Epos-o-Gilgameshe-Gutor.zip">Старачіть</a></div></li>
+        <li class="book-row"><div class="book-main"><span class="book-title">Ѝлїада</span><span class="book-author">Гомер (пер. Н. И. Гнедича)</span></div><div class="book-right"><span class="book-size">974 КБ</span><a class="dl-link" href="books/Iliada-Gutor.zip" download="Iliada-Gutor.zip">Старачіть</a></div></li>
+        <li class="book-row"><div class="book-main"><span class="book-title">Каран (пер. Г. С. Саблукова, 114 сур)</span><span class="book-author">Г. С. Саблуков</span></div><div class="book-right"><span class="book-size">916.5 КБ</span><a class="dl-link" href="books/Koran-Gutor.zip" download="Koran-Gutor.zip">Старачіть</a></div></li>
+        <li class="book-row"><div class="book-main"><span class="book-title">Кълабок дъ Искуства вайни</span><span class="book-author">народная сказка / Сунь-цзы</span></div><div class="book-right"><span class="book-size">135.6 КБ</span><a class="dl-link" href="books/Kolobok-i-Iskusstvo-Voyny-Gutor.zip" download="Kolobok-i-Iskusstvo-Voyny-Gutor.zip">Старачіть</a></div></li>
+        <li class="book-row"><div class="book-main"><span class="book-title">Лѣгенди дъ міѳи Прідвічнай Грецїи</span><span class="book-author">Н. А. Кун</span></div><div class="book-right"><span class="book-size">1.58 МБ</span><a class="dl-link" href="books/Mify-Drevney-Gretsii-Kun-Gutor.zip" download="Mify-Drevney-Gretsii-Kun-Gutor.zip">Старачіть</a></div></li>
+        <li class="book-row"><div class="book-main"><span class="book-title">Маніѳест Каммуністічѣскай партїи</span><span class="book-author">К. Маркс, Ф. Энгельс</span></div><div class="book-right"><span class="book-size">109.7 КБ</span><a class="dl-link" href="books/Manifest-Kompartii-Gutor.zip" download="Manifest-Kompartii-Gutor.zip">Старачіть</a></div></li>
+        <li class="book-row"><div class="book-main"><span class="book-title">Мастѣр дъ Маргаріта</span><span class="book-author">М. А. Булгаков</span></div><div class="book-right"><span class="book-size">863 КБ</span><a class="dl-link" href="books/Master-i-Margarita-Gutor.zip" download="Master-i-Margarita-Gutor.zip">Старачіть</a></div></li>
+        <li class="book-row"><div class="book-main"><span class="book-title">Мєртваї души</span><span class="book-author">Н. В. Гоголь</span></div><div class="book-right"><span class="book-size">2.07 МБ</span><a class="dl-link" href="books/Mertvye-Dushi-Gutor.zip" download="Mertvye-Dushi-Gutor.zip">Старачіть</a></div></li>
+        <li class="book-row"><div class="book-main"><span class="book-title">На дне</span><span class="book-author">М. Горький</span></div><div class="book-right"><span class="book-size">123.4 КБ</span><a class="dl-link" href="books/Na-Dne-Gutor.zip" download="Na-Dne-Gutor.zip">Старачіть</a></div></li>
+        <li class="book-row"><div class="book-main"><span class="book-title">Пѣдагагічѣскъя паема</span><span class="book-author">А. С. Макаренко</span></div><div class="book-right"><span class="book-size">1.34 МБ</span><a class="dl-link" href="books/Pedagogicheskaya-Poema-Gutor.zip" download="Pedagogicheskaya-Poema-Gutor.zip">Старачіть</a></div></li>
+        <li class="book-row"><div class="book-main"><span class="book-title">Пратягѝ ѝз праѝзвѣденїй Пріцидатіля Мао Цзэ-дуна</span><span class="book-author">Мао Цзэ-дун</span></div><div class="book-right"><span class="book-size">280.7 КБ</span><a class="dl-link" href="books/Tsitatnik-Mao-Gutor.zip" download="Tsitatnik-Mao-Gutor.zip">Старачіть</a></div></li>
+        <li class="book-row"><div class="book-main"><span class="book-title">Пріступленїя дъ пітінїє</span><span class="book-author">Ф. М. Достоевский</span></div><div class="book-right"><span class="book-size">1.26 МБ</span><a class="dl-link" href="books/Prestuplenie-i-Nakazanie-Gutor.zip" download="Prestuplenie-i-Nakazanie-Gutor.zip">Старачіть</a></div></li>
+        <li class="book-row"><div class="book-main"><span class="book-title">Рѣвізор</span><span class="book-author">Н. В. Гоголь</span></div><div class="book-right"><span class="book-size">153.5 КБ</span><a class="dl-link" href="books/Revizor-Gutor.zip" download="Revizor-Gutor.zip">Старачіть</a></div></li>
+        <li class="book-row"><div class="book-main"><span class="book-title">Ринак сакровіщ</span><span class="book-author">Р. Л. Стивенсон (пер. О. Григорьевой, 1904)</span></div><div class="book-right"><span class="book-size">350.8 КБ</span><a class="dl-link" href="books/Ostrov-Sokrovishch-Gutor.zip" download="Ostrov-Sokrovishch-Gutor.zip">Старачіть</a></div></li>
+        <li class="book-row"><div class="book-main"><span class="book-title">Розмѝр дъ сьвет</span><span class="book-author">Л. Н. Толстой</span></div><div class="book-right"><span class="book-size">2.91 МБ</span><a class="dl-link" href="books/Voyna-i-Mir-Gutor.zip" download="Voyna-i-Mir-Gutor.zip">Старачіть</a></div></li>
+        <li class="book-row"><div class="book-main"><span class="book-title">Сабачїя серца</span><span class="book-author">М. А. Булгаков</span></div><div class="book-right"><span class="book-size">201 КБ</span><a class="dl-link" href="books/Sobachye-Serdtse-Gutor.zip" download="Sobachye-Serdtse-Gutor.zip">Старачіть</a></div></li>
+        <li class="book-row"><div class="book-main"><span class="book-title">Сборнік пріскасаѵ дъ павіткѣй</span><span class="book-author">Г. Ф. Лавкрафт</span></div><div class="book-right"><span class="book-size">742 КБ</span><a class="dl-link" href="books/Lavkraft-Sbornik-Gutor.zip" download="Lavkraft-Sbornik-Gutor.zip">Старачіть</a></div></li>
+        <li class="book-row"><div class="book-main"><span class="book-title">Скельнікі ат вуму</span><span class="book-author">А. С. Грибоедов</span></div><div class="book-right"><span class="book-size">204.6 КБ</span><a class="dl-link" href="books/Gore-ot-Uma-Gutor.zip" download="Gore-ot-Uma-Gutor.zip">Старачіть</a></div></li>
+        <li class="book-row"><div class="book-main"><span class="book-title">Тарас Бульба</span><span class="book-author">Н. В. Гоголь</span></div><div class="book-right"><span class="book-size">414 КБ</span><a class="dl-link" href="books/Taras-Bulba-Gutor.zip" download="Taras-Bulba-Gutor.zip">Старачіть</a></div></li>
+        <li class="book-row"><div class="book-main"><span class="book-title">Тіхій Дон</span><span class="book-author">М. А. Шолохов</span></div><div class="book-right"><span class="book-size">4.87 МБ</span><a class="dl-link" href="books/Tikhiy-Don-Gutor.zip" download="Tikhiy-Don-Gutor.zip">Старачіть</a></div></li>
+        <li class="book-row"><div class="book-main"><span class="book-title">Тища дъ адна ночь</span></div><div class="book-right"><span class="book-size">2.45 МБ</span><a class="dl-link" href="books/Tysyacha-i-Odna-Noch-Gutor.zip" download="Tysyacha-i-Odna-Noch-Gutor.zip">Старачіть</a></div></li>
+        <li class="book-row"><div class="book-main"><span class="book-title">Ѳауст</span><span class="book-author">И. В. Гёте</span></div><div class="book-right"><span class="book-size">335.2 КБ</span><a class="dl-link" href="books/Faust-Gutor.zip" download="Faust-Gutor.zip">Старачіть</a></div></li>
+        <li class="book-row"><div class="book-main"><span class="book-title">Хлеб дъ воля</span><span class="book-author">П. А. Кропоткин</span></div><div class="book-right"><span class="book-size">527.9 КБ</span><a class="dl-link" href="books/Khleb-i-Volya-Gutor.zip" download="Khleb-i-Volya-Gutor.zip">Старачіть</a></div></li>
+        <li class="book-row"><div class="book-main"><span class="book-title">Чапаѣѵ</span><span class="book-author">Д. А. Фурманов</span></div><div class="book-right"><span class="book-size">609.7 КБ</span><a class="dl-link" href="books/Chapaev-Gutor.zip" download="Chapaev-Gutor.zip">Старачіть</a></div></li>
+      </ul>
+      <p id="emptyMsg" class="empty" hidden>Нічѣво нѣ налезіна</p>
+    </main>
+
+    <footer>
+      Архіви садарживъть TXT ѝ EPUB 3. Спісак ашлѣховиваїтца у ѳаїлі books.json.
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      var DOWNLOAD_LABEL = "Старачіть";
+      var FALLBACK_BOOKS = [
+          {
+                "title": "Агада. Рѣчя, пріччі, срѣченїя Талмуда дъ Мідрашѣй",
+                "author": "",
+                "format": "TXT + EPUB 3",
+                "size": "830 КБ",
+                "file": "Midrashi-Gutor.zip"
+          },
+          {
+                "title": "Адіссея",
+                "author": "Гомер (пер. В. А. Жуковского)",
+                "format": "TXT + EPUB 3",
+                "size": "793.5 КБ",
+                "file": "Odisseya-Gutor.zip"
+          },
+          {
+                "title": "Ак закалявся харалуг",
+                "author": "Н. А. Островский",
+                "format": "TXT + EPUB 3",
+                "size": "774.6 КБ",
+                "file": "Kak-Zakalyalas-Stal-Gutor.zip"
+          },
+          {
+                "title": "Асавулская дочка",
+                "author": "А. С. Пушкин",
+                "format": "TXT + EPUB 3",
+                "size": "283.2 КБ",
+                "file": "Kapitanskaya-Dochka-Gutor.zip"
+          },
+          {
+                "title": "А розмѝрі",
+                "author": "К. фон Клаузевиц",
+                "format": "TXT + EPUB 3",
+                "size": "1.67 МБ",
+                "file": "O-Voyne-Klauzevits-Gutor.zip"
+          },
+          {
+                "title": "Біблїя (Сінодальнъй пер., 77 кітапаѵ)",
+                "author": "",
+                "format": "TXT + EPUB 3",
+                "size": "7.31 МБ",
+                "file": "Bibliya-Gutor.zip"
+          },
+          {
+                "title": "Вѣчєрка на хутарѣ бліз Діканькѝ",
+                "author": "Н. В. Гоголь",
+                "format": "TXT + EPUB 3",
+                "size": "650 КБ",
+                "file": "Vechera-na-Khutore-Gutor.zip"
+          },
+          {
+                "title": "Гасударь",
+                "author": "Н. Макиавелли",
+                "format": "TXT + EPUB 3",
+                "size": "206.2 КБ",
+                "file": "Gosudar-Gutor.zip"
+          },
+          {
+                "title": "Дон Кіхот",
+                "author": "М. де Сервантес",
+                "format": "TXT + EPUB 3",
+                "size": "3.33 МБ",
+                "file": "Don-Kikhot-Gutor.zip"
+          },
+          {
+                "title": "Ѣвгеній Анегін",
+                "author": "А. С. Пушкин",
+                "format": "TXT + EPUB 3",
+                "size": "230.5 КБ",
+                "file": "Evgeniy-Onegin-Gutor.zip"
+          },
+          {
+                "title": "Ѣдіная служиѵская дактріна дъ Рудъя армїя",
+                "author": "М. В. Фрунзе",
+                "format": "TXT + EPUB 3",
+                "size": "47.7 КБ",
+                "file": "Frunze-2-Toma-Gutor.zip"
+          },
+          {
+                "title": "Ѐпас а Гільгамѣше",
+                "author": "",
+                "format": "TXT + EPUB 3",
+                "size": "83 КБ",
+                "file": "Epos-o-Gilgameshe-Gutor.zip"
+          },
+          {
+                "title": "Ѝлїада",
+                "author": "Гомер (пер. Н. И. Гнедича)",
+                "format": "TXT + EPUB 3",
+                "size": "974 КБ",
+                "file": "Iliada-Gutor.zip"
+          },
+          {
+                "title": "Каран (пер. Г. С. Саблукова, 114 сур)",
+                "author": "Г. С. Саблуков",
+                "format": "TXT + EPUB 3",
+                "size": "916.5 КБ",
+                "file": "Koran-Gutor.zip"
+          },
+          {
+                "title": "Кълабок дъ Искуства вайни",
+                "author": "народная сказка / Сунь-цзы",
+                "format": "TXT + EPUB 3",
+                "size": "135.6 КБ",
+                "file": "Kolobok-i-Iskusstvo-Voyny-Gutor.zip"
+          },
+          {
+                "title": "Лѣгенди дъ міѳи Прідвічнай Грецїи",
+                "author": "Н. А. Кун",
+                "format": "TXT + EPUB 3",
+                "size": "1.58 МБ",
+                "file": "Mify-Drevney-Gretsii-Kun-Gutor.zip"
+          },
+          {
+                "title": "Маніѳест Каммуністічѣскай партїи",
+                "author": "К. Маркс, Ф. Энгельс",
+                "format": "TXT + EPUB 3",
+                "size": "109.7 КБ",
+                "file": "Manifest-Kompartii-Gutor.zip"
+          },
+          {
+                "title": "Мастѣр дъ Маргаріта",
+                "author": "М. А. Булгаков",
+                "format": "TXT + EPUB 3",
+                "size": "863 КБ",
+                "file": "Master-i-Margarita-Gutor.zip"
+          },
+          {
+                "title": "Мєртваї души",
+                "author": "Н. В. Гоголь",
+                "format": "TXT + EPUB 3",
+                "size": "2.07 МБ",
+                "file": "Mertvye-Dushi-Gutor.zip"
+          },
+          {
+                "title": "На дне",
+                "author": "М. Горький",
+                "format": "TXT + EPUB 3",
+                "size": "123.4 КБ",
+                "file": "Na-Dne-Gutor.zip"
+          },
+          {
+                "title": "Пѣдагагічѣскъя паема",
+                "author": "А. С. Макаренко",
+                "format": "TXT + EPUB 3",
+                "size": "1.34 МБ",
+                "file": "Pedagogicheskaya-Poema-Gutor.zip"
+          },
+          {
+                "title": "Пратягѝ ѝз праѝзвѣденїй Пріцидатіля Мао Цзэ-дуна",
+                "author": "Мао Цзэ-дун",
+                "format": "TXT + EPUB 3",
+                "size": "280.7 КБ",
+                "file": "Tsitatnik-Mao-Gutor.zip"
+          },
+          {
+                "title": "Пріступленїя дъ пітінїє",
+                "author": "Ф. М. Достоевский",
+                "format": "TXT + EPUB 3",
+                "size": "1.26 МБ",
+                "file": "Prestuplenie-i-Nakazanie-Gutor.zip"
+          },
+          {
+                "title": "Рѣвізор",
+                "author": "Н. В. Гоголь",
+                "format": "TXT + EPUB 3",
+                "size": "153.5 КБ",
+                "file": "Revizor-Gutor.zip"
+          },
+          {
+                "title": "Ринак сакровіщ",
+                "author": "Р. Л. Стивенсон (пер. О. Григорьевой, 1904)",
+                "format": "TXT + EPUB 3",
+                "size": "350.8 КБ",
+                "file": "Ostrov-Sokrovishch-Gutor.zip"
+          },
+          {
+                "title": "Розмѝр дъ сьвет",
+                "author": "Л. Н. Толстой",
+                "format": "TXT + EPUB 3",
+                "size": "2.91 МБ",
+                "file": "Voyna-i-Mir-Gutor.zip"
+          },
+          {
+                "title": "Сабачїя серца",
+                "author": "М. А. Булгаков",
+                "format": "TXT + EPUB 3",
+                "size": "201 КБ",
+                "file": "Sobachye-Serdtse-Gutor.zip"
+          },
+          {
+                "title": "Сборнік пріскасаѵ дъ павіткѣй",
+                "author": "Г. Ф. Лавкрафт",
+                "format": "TXT + EPUB 3",
+                "size": "742 КБ",
+                "file": "Lavkraft-Sbornik-Gutor.zip"
+          },
+          {
+                "title": "Скельнікі ат вуму",
+                "author": "А. С. Грибоедов",
+                "format": "TXT + EPUB 3",
+                "size": "204.6 КБ",
+                "file": "Gore-ot-Uma-Gutor.zip"
+          },
+          {
+                "title": "Тарас Бульба",
+                "author": "Н. В. Гоголь",
+                "format": "TXT + EPUB 3",
+                "size": "414 КБ",
+                "file": "Taras-Bulba-Gutor.zip"
+          },
+          {
+                "title": "Тіхій Дон",
+                "author": "М. А. Шолохов",
+                "format": "TXT + EPUB 3",
+                "size": "4.87 МБ",
+                "file": "Tikhiy-Don-Gutor.zip"
+          },
+          {
+                "title": "Тища дъ адна ночь",
+                "author": "",
+                "format": "TXT + EPUB 3",
+                "size": "2.45 МБ",
+                "file": "Tysyacha-i-Odna-Noch-Gutor.zip"
+          },
+          {
+                "title": "Ѳауст",
+                "author": "И. В. Гёте",
+                "format": "TXT + EPUB 3",
+                "size": "335.2 КБ",
+                "file": "Faust-Gutor.zip"
+          },
+          {
+                "title": "Хлеб дъ воля",
+                "author": "П. А. Кропоткин",
+                "format": "TXT + EPUB 3",
+                "size": "527.9 КБ",
+                "file": "Khleb-i-Volya-Gutor.zip"
+          },
+          {
+                "title": "Чапаѣѵ",
+                "author": "Д. А. Фурманов",
+                "format": "TXT + EPUB 3",
+                "size": "609.7 КБ",
+                "file": "Chapaev-Gutor.zip"
+          }
+    ];
+
+      var COLLATE_MAP = {
+        "ѐ": "е", "ё": "е", "є": "е", "ѣ": "е",
+        "ѝ": "и", "і": "и", "ї": "и",
+        "ѳ": "ф", "ѵ": "в"
+      };
+
+      function normalizeSort(s) {
+        return String(s || "").toLowerCase().replace(/[ѐёєѣѝіїѳѵ]/g, function (c) {
+          return COLLATE_MAP[c] || c;
+        });
+      }
+
+      function sortBooks(list) {
+        return list.slice().sort(function (a, b) {
+          return normalizeSort(a.title).localeCompare(normalizeSort(b.title), "ru");
+        });
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function init() {
+        var searchInput = document.getElementById("searchInput");
+        var bookList = document.getElementById("bookList");
+        var emptyMsg = document.getElementById("emptyMsg");
+        if (!bookList || !emptyMsg) return;
+
+        var allBooks = sortBooks(FALLBACK_BOOKS);
+
+        function render() {
+          var q = searchInput ? searchInput.value.trim().toLowerCase() : "";
+          var qNorm = normalizeSort(q);
+          var items = q
+            ? allBooks.filter(function (b) {
+                var raw = ((b.title || "") + " " + (b.author || "") + " " + (b.file || "")).toLowerCase();
+                return raw.indexOf(q) !== -1 || normalizeSort(raw).indexOf(qNorm) !== -1;
+              })
+            : allBooks;
+
+          if (items.length === 0) {
+            bookList.innerHTML = "";
+            emptyMsg.hidden = false;
+            return;
+          }
+
+          emptyMsg.hidden = true;
+          bookList.innerHTML = items.map(function (b) {
+            var href = "books/" + encodeURIComponent(b.file);
+            var author = b.author ? '<span class="book-author">' + escapeHtml(b.author) + '</span>' : "";
+            return (
+              '<li class="book-row">' +
+                '<div class="book-main">' +
+                  '<span class="book-title">' + escapeHtml(b.title) + '</span>' +
+                  author +
+                '</div>' +
+                '<div class="book-right">' +
+                  '<span class="book-size">' + escapeHtml(b.size) + '</span>' +
+                  '<a class="dl-link" href="' + escapeHtml(href) + '" download="' + escapeHtml(b.file) + '">' + escapeHtml(DOWNLOAD_LABEL) + '</a>' +
+                '</div>' +
+              '</li>'
+            );
+          }).join("");
+        }
+
+        if (searchInput) {
+          searchInput.addEventListener("input", render);
+        }
+
+        try { render(); } catch (e) {}
+
+        try {
+          if (window.fetch && window.location && (window.location.protocol === "http:" || window.location.protocol === "https:")) {
+            window.fetch("books.json", { cache: "no-store" })
+              .then(function (res) {
+                if (!res || !res.ok) throw new Error("not ok");
+                return res.json();
+              })
+              .then(function (data) {
+                if (Array.isArray(data) && data.length > 0) {
+                  allBooks = sortBooks(data);
+                  render();
+                }
+              })
+              .catch(function () {});
+          }
+        } catch (e) {}
+      }
+
+      try {
+        if (document.readyState === "loading") {
+          document.addEventListener("DOMContentLoaded", init);
+        } else {
+          init();
+        }
+      } catch (e) {}
+    })();
+  </script>
+</body>
+</html>
