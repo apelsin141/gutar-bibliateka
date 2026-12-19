@@ -1,0 +1,9 @@
+Положите сюда .zip-архивы книг с точными именами из файла books.json.
+
+Например:
+  Tikhiy-Don-Gutor.zip
+  Voyna-i-Mir-Gutor.zip
+  Prestuplenie-i-Nakazanie-Gutor.zip
+  ...
+
+Этот файл (PUT_ZIPS_HERE.txt) можно оставить или удалить перед загрузкой на хостинг.
